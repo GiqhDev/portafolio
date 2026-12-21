@@ -1,0 +1,6 @@
+**
+!build-portfolio/
+!build-portfolio/**
+!deploy/
+!deploy/site.conf
+!deploy/Dockerfile

@@ -1,0 +1,21 @@
+# Managed by GIQH Portfolio GitOps
+services:
+  web:
+    image: "__IMAGE__"
+    restart: unless-stopped
+    networks:
+      giqh_proxy:
+        aliases: [giqh-portfolio-cd]
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/"]
+      interval: 20s
+      timeout: 5s
+      retries: 3
+    logging:
+      driver: local
+      options:
+        max-size: "5m"
+        max-file: "2"
+networks:
+  giqh_proxy:
+    external: true
