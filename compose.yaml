@@ -1,7 +1,7 @@
 # Managed by GIQH Portfolio GitOps
 services:
   web:
-    image: "ghcr.io/giqhdev/giqh-portfolio:e872a83321165f8eeabd40380d48b334ab81b60e"
+    image: "ghcr.io/giqhdev/giqh-portfolio:4cfb5471c4cd8cedff6570fb40eadee04cf1c7be"
     restart: unless-stopped
     networks:
       giqh_proxy:
