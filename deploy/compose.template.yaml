@@ -3,6 +3,18 @@ services:
   web:
     image: "__IMAGE__"
     restart: unless-stopped
+    user: "101"
+    read_only: true
+    mem_limit: 128m
+    cpus: 0.50
+    pids_limit: 64
+    security_opt:
+      - "no-new-privileges:true"
+    cap_drop: [ALL]
+    tmpfs:
+      - "/run:rw,nosuid,nodev,noexec,size=4m,uid=101,mode=0755"
+      - "/var/cache/nginx:rw,nosuid,nodev,noexec,size=16m,uid=101,mode=0755"
+      - "/tmp:rw,nosuid,nodev,noexec,size=8m,uid=101,mode=1777"
     networks:
       giqh_proxy:
         aliases: [giqh-portfolio-cd]

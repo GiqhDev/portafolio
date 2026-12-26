@@ -29,7 +29,20 @@ jobs:
           node --test tests/*.test.js
           node deploy/build.cjs
           docker build --pull --label "org.opencontainers.image.source=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" -f deploy/Dockerfile -t portfolio:test .
-          docker run -d --name test-web -p 127.0.0.1:15300:8080 portfolio:test
+          # Validar el perfil de produccion con red aislada y puerto local del runner.
+          sed 's|__IMAGE__|portfolio:test|' deploy/compose.template.yaml > "$RUNNER_TEMP/portfolio-test.yaml"
+          cat > "$RUNNER_TEMP/portfolio-ci.yaml" <<'YAML'
+          services:
+            web:
+              ports: ["127.0.0.1:15300:8080"]
+              restart: "no"
+          networks:
+            giqh_proxy:
+              external: false
+          YAML
+          export COMPOSE_FILE="$RUNNER_TEMP/portfolio-test.yaml:$RUNNER_TEMP/portfolio-ci.yaml"
+          trap 'docker compose down' EXIT
+          docker compose up -d --wait --wait-timeout 90 --pull never web
           url=http://127.0.0.1:15300
           curl -fsS --retry 12 --retry-all-errors --retry-delay 1 "$url/" -o /tmp/index.html
           cmp /tmp/index.html build-portfolio/index.html
